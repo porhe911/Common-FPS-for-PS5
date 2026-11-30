@@ -39,11 +39,12 @@ jobs:
       - name: Prepare pinned PS5 source dependencies
         run: bash ./scripts/prepare_ps5_deps.sh
 
-      - name: Host regression tests
+      - name: Host regression tests and firmware compatibility lock
         run: |
           cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
           cmake --build build-host -j2
           ctest --test-dir build-host --output-on-failure
+          ctest --test-dir build-host --output-on-failure -R common_fps_firmware_compatibility_tests
           python3 tests/test_safe_dce_guard.py
 
       - name: Build standalone PS5 ELF from source

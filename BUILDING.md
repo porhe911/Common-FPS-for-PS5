@@ -20,6 +20,10 @@ game process change. Other firmware routes and DCE-only game sampling are
 unchanged. Firmware 12+ Media shortcut installation remains disabled.
 See `release/TEST_NOTES_v1.2.6_FW1300.md`.
 
+## Firmware compatibility release gate
+
+Every source release must pass `common_fps_firmware_compatibility_tests`. The test locks the expected MDBG/Ptrace/eta-chain backend for previously admitted SDK families and asserts that unknown or unvalidated gaps remain fail-closed. A firmware route may be expanded only by adding an explicit SDK case, a regression test, documentation and hardware evidence. Never remove a previously admitted case without an explicit compatibility decision. CTest runs this gate in both host and PS5 source-build workflows.
+
 ## GitHub Actions
 
 Open **Actions → PS5 Source Build → Run workflow**.
