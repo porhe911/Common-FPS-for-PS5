@@ -1,0 +1,19 @@
+{
+  "name": "Common FPS for PS5",
+  "payloads": [
+    {
+      "id": "common-fps",
+      "name": "Common FPS for PS5",
+      "filename": "Common_FPS_PS5_v1.2.6.elf",
+      "url": "https://github.com/porhe911/Common-FPS-for-PS5/releases/download/v1.2.6/Common_FPS_PS5_v1.2.6.elf",
+      "description": "Real-time FPS overlay for PS4 and PS5 games on supported PS5 firmware. Configurable position, size and colors. Does not change game FPS limits.",
+      "version": "v1.2.6",
+      "last_update": "2026-11-25",
+      "category": "Utilities",
+      "checksum": "9b647d6f38d395beaf613c1311d41bda72216cfc381fb17ec62ed4b6943eef5a",
+      "author": "porhe911",
+      "details_url": "https://raw.githubusercontent.com/porhe911/Common-FPS-for-PS5/main/README.md",
+      "source": "https://github.com/porhe911/Common-FPS-for-PS5"
+    }
+  ]
+}

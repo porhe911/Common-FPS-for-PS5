@@ -1,0 +1,45 @@
+name: Refresh Payload Manager catalog
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths:
+      - repo.json
+      - tools/update_payload_catalog.py
+      - .github/workflows/payload-catalog.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: payload-catalog-main
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate stable ELF and refresh catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/update_payload_catalog.py
+      - name: Commit only changed catalog
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- repo.json; then
+            echo "Catalog is current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- repo.json
+          git commit -m "chore: refresh stable Payload Manager catalog"
+          git push origin HEAD:main

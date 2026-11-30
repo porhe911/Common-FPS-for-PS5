@@ -14,6 +14,22 @@ Reboot before replacing an older version, then start one ELF or plugin and
 launch a game. The overlay appears after the game and ShellUI readiness checks.
 **Do not run the ELF and plugin together.**
 
+## PS5 Payload Manager
+
+Add the following custom source in **Settings → Manage Sources → Add Source**
+(enable **Multiple Payload Sources** first if your manager requires it):
+
+```text
+https://raw.githubusercontent.com/porhe911/Common-FPS-for-PS5/main/repo.json
+```
+
+The catalog lists the latest stable standalone ELF with its SHA-256 checksum.
+It keeps the same payload ID across releases so the manager can detect updates.
+The etaHEN plugin is distributed separately through GitHub Releases. Reboot
+before launching an updated payload; do not run the ELF and plugin together.
+Catalog updates are checked hourly by GitHub Actions (or manually on demand).
+Console-side catalog installation/update has not yet been hardware-tested.
+
 ## Features and settings
 
 - FPS display for supported PS4 and PS5 games using DCE flip counters or HEN-shared FPS samples. Game-process memory scanning remains disabled on all firmwares.
