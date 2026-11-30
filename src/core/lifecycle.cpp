@@ -26,7 +26,7 @@ void Lifecycle::reset() {
 
 OverlayFrame Lifecycle::tick() {
     OverlayFrame frame;
-    frame.visible = true;
+    frame.visible = config_.enabled;
     frame.loading = true;
     frame.config = config_;
 

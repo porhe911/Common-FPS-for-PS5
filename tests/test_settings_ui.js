@@ -56,6 +56,24 @@ const {chromium} = require('playwright');
     assert.equal(await page.locator('[data-corner="top_right"]').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#font_size').textContent(),'24');
     assert.equal(await page.locator('#label_color').inputValue(),'#123ABC');
+    // Toggle the entire overlay, persist, restart and restore digits-only.
+    assert.equal(await page.locator('#enabled-toggle').getAttribute('aria-pressed'),'true');
+    await page.locator('#enabled-toggle').click();
+    assert.equal(await page.locator('#sample').isVisible(),false);
+    await page.locator('#save').click();
+    await page.getByRole('status').filter({hasText:'Сохранено.'}).waitFor();
+    assert(fs.readFileSync(config,'utf8').includes('enabled=0\n'));
+    await stop(); child = await start(); await page.reload();
+    await page.getByRole('status').filter({hasText:'Настройки загружены'}).waitFor();
+    assert.equal(await page.locator('#enabled-toggle').getAttribute('aria-pressed'),'false');
+    assert.equal(await page.locator('#sample').isVisible(),false);
+    await page.locator('#enabled-toggle').click();
+    await page.locator('#save').click();
+    await page.getByRole('status').filter({hasText:'Сохранено.'}).waitFor();
+    assert.equal(await page.locator('#sample').isVisible(),true);
+    assert.equal(await page.locator('#sample-label').isVisible(),false);
+    text=fs.readFileSync(config,'utf8');
+    assert(text.includes('enabled=1\n'));
     // Invalid color must not overwrite a valid stored configuration.
     await page.locator('#value_color').fill('#GGGGGG');
     await page.locator('#save').click();
@@ -99,6 +117,19 @@ const {chromium} = require('playwright');
     await padPress(0,false,600); // held Cross still emits exactly one save
     await page.getByRole('status').filter({hasText:'Сохранено.'}).waitFor();
     assert.equal(posts.length,count+1);
+    // Cross toggles visibility, OPTIONS saves it, then restore it.
+    await page.waitForTimeout(350);
+    await page.locator('#enabled-toggle').focus();
+    await padPress(0);
+    assert.equal(await page.locator('#sample').isVisible(),false);
+    await padPress(9);
+    await page.getByRole('status').filter({hasText:'Сохранено.'}).waitFor();
+    assert(fs.readFileSync(config,'utf8').includes('enabled=0\n'));
+    await page.waitForTimeout(350);
+    await page.locator('#enabled-toggle').focus();
+    await padPress(0); await padPress(9);
+    await page.getByRole('status').filter({hasText:'Сохранено.'}).waitFor();
+    assert(fs.readFileSync(config,'utf8').includes('enabled=1\n'));
     // Legacy numeric Gamepad API used by older WebKit variants.
     await page.waitForTimeout(350);
     await setPad(true);
