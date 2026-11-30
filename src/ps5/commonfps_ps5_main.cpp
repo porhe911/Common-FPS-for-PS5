@@ -577,6 +577,7 @@ void append_first_fps_record(
             frame.loading = !display_fps;
             frame.fps = display_fps.value_or(0);
             frame.config = settings.get();
+            frame.visible = frame.config.enabled;
             frame.anchor = common_fps::compute_anchor(frame.config);
             (void)sender.send(common_fps::make_wire_packet(frame, sequence++));
         }

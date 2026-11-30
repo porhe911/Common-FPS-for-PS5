@@ -30,6 +30,7 @@ button.nav-focus{outline:3px solid #9bc9ff;outline-offset:3px}
 <header><h1>Common FPS</h1><span>Настройки счётчика</span></header>
 <div class="columns">
 <section class="card"><h2>Расположение</h2>
+<div class="row"><span>Счётчик FPS</span><button id="enabled-toggle" aria-pressed="true">Включён</button></div>
 <div class="corners">
 <button data-corner="top_left">↖ Слева сверху</button><button data-corner="top_right">↗ Справа сверху</button>
 <button data-corner="bottom_left">↙ Слева снизу</button><button data-corner="bottom_right">↘ Справа снизу</button>
@@ -45,7 +46,7 @@ button.nav-focus{outline:3px solid #9bc9ff;outline-offset:3px}
 <div class="preview" id="preview"><div class="cross"></div><div class="preview-caption">Экран игры</div><div id="sample"><span id="sample-label">FPS:</span><span id="sample-value">60</span></div></div>
 <div class="actions"><button id="save" disabled>Сохранить</button><button id="reset" disabled>По умолчанию</button></div>
 <p id="status" role="status" aria-live="polite">Загрузка настроек…</p>
-<p class="hint">Изменения появятся в игре после сохранения.<br>Размер автоматически учитывает масштаб интерфейса PS5.<br>Для возврата в игру нажмите кнопку PS.</p>
+<p class="hint">Изменения появятся в игре после сохранения.<br>Счётчик можно скрыть и снова включить без перезапуска.<br>Размер автоматически учитывает масштаб интерфейса PS5.<br>Для возврата в игру нажмите кнопку PS.</p>
 <p class="hint">Крестовина — выбор; ✕ — нажать; OPTIONS — сохранить.<br>Кнопка цвета открывает палитру. Можно также ввести код HEX.</p>
 </section></div>
 <p class="small">Common FPS · v1.2.6 · porhe911 · GPL-3.0-or-later · <a href="https://github.com/porhe911/Common-FPS-for-PS5">Исходный код и лицензия</a></p>
@@ -56,7 +57,7 @@ button.nav-focus{outline:3px solid #9bc9ff;outline-offset:3px}
 <script>
 (function () {
  'use strict';
- var defaults = {corner:'bottom_left',font_size:22,margin_x:10,margin_y:4,show_label:1,label_color:'#B366FF',value_color:'#FFFFFF'};
+ var defaults = {corner:'bottom_left',font_size:22,margin_x:10,margin_y:4,show_label:1,enabled:1,label_color:'#B366FF',value_color:'#FFFFFF'};
  var cfg = Object.assign({}, defaults), ready = false, busy = false;
  var palette = [['#FFFFFF','Белый'],['#B366FF','Фиолетовый'],['#73D8FF','Голубой'],['#76F5AA','Зелёный'],['#FFE17D','Жёлтый'],['#FF9A67','Оранжевый'],['#FF707E','Красный'],['#000000','Чёрный']];
  var paletteKey = null, paletteReturn = null, selected = null, navMode = false;
@@ -92,6 +93,8 @@ button.nav-focus{outline:3px solid #9bc9ff;outline-offset:3px}
   document.querySelectorAll('button,input').forEach(function (b) { b.disabled = !ready || busy; });
   document.querySelectorAll('[data-corner]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.corner === cfg.corner)); });
   ['font_size','margin_x','margin_y'].forEach(function (k) { $(k).textContent = cfg[k]; });
+  $('enabled-toggle').textContent = cfg.enabled ? 'Включён' : 'Выключен';
+  $('enabled-toggle').setAttribute('aria-pressed', String(!!cfg.enabled));
   $('toggle').textContent = cfg.show_label ? 'Показывать' : 'Только цифры';
   $('toggle').setAttribute('aria-pressed', String(!!cfg.show_label));
   document.querySelectorAll('[data-color]').forEach(function (b) {
@@ -101,6 +104,7 @@ button.nav-focus{outline:3px solid #9bc9ff;outline-offset:3px}
    $(b.dataset.color).value = c;
   });
   var scale = $('preview').clientWidth / 1920, sample = $('sample');
+  sample.style.display = cfg.enabled ? '' : 'none';
   sample.style.fontSize = (cfg.font_size * scale) + 'px';
   ['top','bottom','left','right'].forEach(function (k) { sample.style[k] = 'auto'; });
   sample.style[cfg.corner.indexOf('top') === 0 ? 'top' : 'bottom'] = (cfg.margin_y * scale) + 'px';
@@ -152,6 +156,7 @@ button.nav-focus{outline:3px solid #9bc9ff;outline-offset:3px}
    changed();
   };
  });
+ $('enabled-toggle').onclick = function () { cfg.enabled = cfg.enabled ? 0 : 1; changed(); };
  $('toggle').onclick = function () { cfg.show_label = cfg.show_label ? 0 : 1; changed(); };
  function readHex(key) {
   var value = $(key).value.toUpperCase();

@@ -1014,7 +1014,8 @@ bool apply_packet_on_render(const WirePacket& packet) {
     const bool font_changed = !g_style_applied || layout.font_size != g_applied_layout.font_size;
     const bool label_color_changed = !g_style_applied || frame.config.label_color != g_applied_config.label_color;
     const bool value_color_changed = !g_style_applied || frame.config.value_color != g_applied_config.value_color;
-    const bool label_text_changed = !g_style_applied || frame.config.show_label != g_applied_config.show_label;
+    const bool visibility_changed = !g_style_applied || frame.config.enabled != g_applied_config.enabled;
+    const bool label_text_changed = visibility_changed || frame.config.show_label != g_applied_config.show_label;
     const bool layout_changed = !g_style_applied || layout.anchor.x != g_applied_layout.anchor.x ||
         layout.anchor.y != g_applied_layout.anchor.y || layout.label_advance != g_applied_layout.label_advance;
     const bool change = new_label || new_value || font_changed || label_color_changed ||
@@ -1032,12 +1033,17 @@ bool apply_packet_on_render(const WirePacket& packet) {
     auto font = new_label || new_value || font_changed ? create_font(layout.font_size) : PinnedObject{};
     if ((new_label || new_value || font_changed) && !font) return false;
     char text[32]{};
-    if (frame.loading) std::snprintf(text, sizeof(text), "Loading");
-    else std::snprintf(text, sizeof(text), "%d", frame.fps);
+    // Blanking both texts hides the complete overlay using the existing
+    // validated text setter, including Loading. Keep pinned widgets/IPC alive.
+    if (frame.config.enabled) {
+        if (frame.loading) std::snprintf(text, sizeof(text), "Loading");
+        else std::snprintf(text, sizeof(text), "%d", frame.fps);
+    }
+    const char* label_text = frame.config.enabled && frame.config.show_label ? "FPS:" : "";
     if (new_label) {
         const auto rgb = frame.config.label_color;
         auto created = create_label(kLabelId, layout.anchor.x, layout.anchor.y,
-            frame.config.show_label ? "FPS:" : "", font, 1,
+            label_text, font, 1,
             ((rgb >> 16) & 255) / 255.0f, ((rgb >> 8) & 255) / 255.0f, (rgb & 255) / 255.0f, 1);
         if (!created || !append_child(root, created.object()) ||
             !replace_managed_handle(g_label_handle, created.object())) return false;
@@ -1059,7 +1065,7 @@ bool apply_packet_on_render(const WirePacket& packet) {
     if (!new_label) {
         if (font_changed) ok &= set_property_object(klass, label, "Font", reinterpret_cast<MonoObject*>(font.value()));
         if (label_color_changed) ok &= apply_rgb(klass, label, frame.config.label_color);
-        if (label_text_changed) ok &= set_label_text(label, frame.config.show_label ? "FPS:" : "");
+        if (label_text_changed) ok &= set_label_text(label, label_text);
         if (layout_changed) {
             ok &= set_property_direct(klass, label, "X", layout.anchor.x);
             ok &= set_property_direct(klass, label, "Y", layout.anchor.y);
@@ -1072,7 +1078,8 @@ bool apply_packet_on_render(const WirePacket& packet) {
             ok &= set_property_direct(klass, value, "X", layout.anchor.x + layout.label_advance);
             ok &= set_property_direct(klass, value, "Y", layout.anchor.y);
         }
-        ok &= set_label_text(value, text);
+        if (frame.config.enabled || visibility_changed)
+            ok &= set_label_text(value, text);
     }
     if (!ok) {
         g_style_applied = false;
