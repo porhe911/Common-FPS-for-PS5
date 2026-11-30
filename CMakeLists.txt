@@ -32,7 +32,6 @@ if(COMMON_FPS_BUILD_TESTS)
     add_executable(common_fps_firmware_compatibility_tests
         tests/test_firmware_compatibility.cpp)
     target_include_directories(common_fps_firmware_compatibility_tests PRIVATE include)
-    target_compile_options(common_fps_firmware_compatibility_tests PRIVATE -UNDEBUG)
     add_test(NAME common_fps_firmware_compatibility_tests
         COMMAND common_fps_firmware_compatibility_tests)
 
