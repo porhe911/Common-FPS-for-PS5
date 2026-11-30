@@ -46,6 +46,7 @@ jobs:
           cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
           cmake --build build-host -j2
           ctest --test-dir build-host --output-on-failure
+          ctest --test-dir build-host --output-on-failure -R common_fps_firmware_compatibility_tests
           python3 tools/check_v1_source_gate.py
           python3 tests/test_safe_dce_guard.py
 
