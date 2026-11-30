@@ -110,7 +110,7 @@ add_custom_command(OUTPUT "${SETTINGS_ASSETS_CPP}"
     VERBATIM)
 
 # ------------------------------------------------------------------
-# Controller/plugin ELF.
+# Standalone controller ELF.
 # ------------------------------------------------------------------
 add_executable(common_fps_controller)
 
@@ -192,7 +192,7 @@ target_link_libraries(common_fps_controller PRIVATE
 )
 
 # ------------------------------------------------------------------
-# Package the controller as one etaHEN .plugin.
+# Copy the standalone controller ELF.
 # ------------------------------------------------------------------
 add_custom_command(
     TARGET common_fps_controller
@@ -201,12 +201,6 @@ add_custom_command(
     COMMAND ${CMAKE_COMMAND} -E copy
             "$<TARGET_FILE:common_fps_controller>"
             "${ROOT}/dist/Common_FPS_PS5_v1.2.7.elf"
-    COMMAND python3
-            "${ROOT}/tools/make_etahen_plugin.py"
-            "${ROOT}/dist/Common_FPS_PS5_v1.2.7.elf"
-            "${ROOT}/dist/Common_FPS_PS5_etaHEN_v1.2.7.plugin"
-            --title-id CFPS00060
-            --version 1.27
 )
 
 # ------------------------------------------------------------------
@@ -230,7 +224,4 @@ add_custom_command(TARGET common_fps_fw1160_preflight POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy
         "$<TARGET_FILE:common_fps_fw1160_preflight>"
         "${ROOT}/dist/Common_FPS_PS5_FW1160_Preflight_v0.1.elf"
-    COMMAND python3 "${ROOT}/tools/make_etahen_plugin.py"
-        "${ROOT}/dist/Common_FPS_PS5_FW1160_Preflight_v0.1.elf"
-        "${ROOT}/dist/Common_FPS_PS5_etaHEN_FW1160_Preflight_v0.1.plugin"
-        --title-id CFPS00061 --version 0.10)
+)

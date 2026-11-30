@@ -6,10 +6,7 @@ import subprocess
 import sys
 
 elf = pathlib.Path(sys.argv[1]).read_bytes()
-plugin = pathlib.Path(sys.argv[2]).read_bytes()
-header = b"etaHEN_PLUGIN\0CFPS00061\0" + b"0.10\0"
 assert elf.startswith(b"\x7fELF")
-assert plugin.startswith(header) and plugin[len(header):] == elf
 for marker in [b"mode=process-observation-only", b"overlay=disabled",
                b"dce=disabled mdbg=disabled", b"ptrace=disabled auth_changes=disabled",
                b"/data/CommonFPS_FW1160_Preflight.log", b"observe_seconds=120",
@@ -30,4 +27,3 @@ assert b"/dev/dce" not in elf
 assert b"id_commonfps_value" not in elf
 print("FW 11.60 observation-only boundary: PASS")
 print("ELF SHA256:", hashlib.sha256(elf).hexdigest())
-print("plugin SHA256:", hashlib.sha256(plugin).hexdigest())

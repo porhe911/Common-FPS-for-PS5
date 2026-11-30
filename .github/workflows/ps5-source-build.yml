@@ -46,7 +46,7 @@ jobs:
           ctest --test-dir build-host --output-on-failure
           python3 tests/test_safe_dce_guard.py
 
-      - name: Build PS5 ELF and etaHEN plugin from source
+      - name: Build standalone PS5 ELF from source
         run: bash ./scripts/ps5_source_build.sh
 
       - name: Upload PS5 build
@@ -55,7 +55,6 @@ jobs:
           name: Common-FPS-v1.2.7-test
           path: |
             dist/Common_FPS_PS5_v1.2.7.elf
-            dist/Common_FPS_PS5_etaHEN_v1.2.7.plugin
             dist/Common_FPS_ShellUI_v1.2.7.elf
             dist/SHA256SUMS.txt
             release/TEST_NOTES_v1.2.7_OVERLAY_TOGGLE.md
