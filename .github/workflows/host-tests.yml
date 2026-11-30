@@ -25,8 +25,8 @@ jobs:
       - name: v1.0.0 parity / autoload source gate
         run: python3 tools/check_v1_source_gate.py
 
-      - name: etaHEN wrapper test
-        run: python3 tests/test_plugin_wrapper.py
+      - name: ELF-only and game-memory safety gate
+        run: python3 tests/test_safe_dce_guard.py
 
       - name: Install pinned browser test tools
         run: |
@@ -42,5 +42,5 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: Common-FPS-v1.2.3-settings-preview
+          name: Common-FPS-v1.2.7-settings-preview
           path: build/settings-preview.png

@@ -1,4 +1,4 @@
-# Building Common FPS for PS5 v1.2.6
+# Building Common FPS for PS5 v1.2.7
 
 ## DCE-only compatibility change (v1.2.5)
 
@@ -25,21 +25,19 @@ See `release/TEST_NOTES_v1.2.6_FW1300.md`.
 Open **Actions → PS5 Source Build → Run workflow**.
 
 The workflow prepares pinned dependencies, runs host regression tests, builds
-the controller and embedded ShellUI component, packages the etaHEN plugin,
-verifies the release boundary and generates checksums.
+the standalone controller and embedded ShellUI component, verifies the ELF boundary and generates checksums. Plugin packaging is discontinued in v1.2.7.
 
 The source-build artifact contains:
 
 ```text
-Common_FPS_PS5_v1.2.6.elf
-Common_FPS_PS5_etaHEN_v1.2.6.plugin
-Common_FPS_ShellUI_v1.2.6.elf
+Common_FPS_PS5_v1.2.7.elf
+Common_FPS_ShellUI_v1.2.7.elf
 SHA256SUMS.txt
 RESOLVED_BUILD_DEPENDENCIES.txt
 ```
 
 The separate ShellUI ELF is a build/debug artifact. It is already embedded in
-the controller. Public releases contain only the controller ELF and plugin.
+the controller. Public releases starting at v1.2.7 contain only the standalone controller ELF. The embedded renderer remains internal. Pinned etaHEN source dependencies used by the existing runtime are retained.
 
 ## Local PS5 build
 
@@ -60,7 +58,6 @@ cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
 cmake --build build-host
 ctest --test-dir build-host --output-on-failure
 python3 tools/check_v1_source_gate.py
-python3 tests/test_plugin_wrapper.py
 python3 tests/test_safe_dce_guard.py
 npm install --prefix build-ui --no-save playwright@1.62.1
 ./build-ui/node_modules/.bin/playwright install chromium
@@ -108,8 +105,9 @@ FW 11.60 was previously tested on v1.2.3 on 2026-10-16.
 
 ## Stable publication
 
-Merging `release/PUBLISH_v1.2.6` into main triggers
-**Publish Common FPS v1.2.6**. It builds and verifies the release, creates
-an immutable tag, uploads ELF/plugin, downloads and compares both files,
-and publishes the release as Latest. Previous tags and assets are not replaced.
-Hardware validation for v1.2.6 covers the reported FW 13.0 overlay workflow.
+Starting at v1.2.7 the publication workflow uploads exactly one asset: the
+standalone ELF. The separate renderer is an internal build artifact.
+Historical tags and release assets remain unchanged; reproduce older versions
+from their own tagged source. The v1.2.7 release requires explicit hardware
+approval before adding its publication marker. The Payload Manager catalog
+continues to track only the published stable ELF.
