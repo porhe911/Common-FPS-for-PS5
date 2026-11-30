@@ -34,6 +34,7 @@ struct OverlayConfig {
     bool show_label = true;
     std::uint32_t label_color = 0xB366FF;
     std::uint32_t value_color = 0xFFFFFF;
+    bool enabled = true; // Old config files remain enabled.
 };
 
 struct OverlayFrame {

@@ -49,6 +49,7 @@ WirePacket make_wire_packet(
     packet.margin_x = frame.config.margin_x;
     packet.margin_y = frame.config.margin_y;
     packet.show_label = frame.config.show_label ? 1 : 0;
+    packet.overlay_hidden = frame.config.enabled ? 0 : 1;
     packet.label_color = frame.config.label_color & 0xFFFFFF;
     packet.value_color = frame.config.value_color & 0xFFFFFF;
     return packet;
@@ -72,12 +73,13 @@ std::optional<OverlayFrame>
 decode_wire_packet(const WirePacket& packet) {
     if (packet.magic != kWireMagic ||
         packet.version != kWireVersion ||
-        packet.size != sizeof(WirePacket)) {
+        packet.size != sizeof(WirePacket) || packet.overlay_hidden > 1) {
         return std::nullopt;
     }
 
     OverlayFrame frame;
-    frame.visible = true;
+    frame.config.enabled = packet.overlay_hidden == 0;
+    frame.visible = frame.config.enabled;
     const bool valid_rate = packet.fps >= 0 && packet.fps <= kMaxDisplayFps;
     frame.loading = packet.loading != 0 || !valid_rate;
     frame.fps = valid_rate ? packet.fps : 0;
