@@ -35,7 +35,10 @@ struct WirePacket {
     float margin_x = kDefaultMarginX;
     float margin_y = kDefaultMarginY;
     std::uint8_t show_label = 1;
-    std::uint8_t reserved[3]{};
+    // Former reserved byte: zero means enabled, including legacy v2 senders.
+    // Reboot on upgrade: a v1.2.6 renderer ignores this new field.
+    std::uint8_t overlay_hidden = 0;
+    std::uint8_t reserved[2]{};
     std::uint32_t label_color = 0xB366FF;
     std::uint32_t value_color = 0xFFFFFF;
 };

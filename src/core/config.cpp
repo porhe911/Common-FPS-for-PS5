@@ -89,6 +89,9 @@ OverlayConfig parse_config_text(std::string_view text) {
             (void)number(value, cfg.margin_x);
         } else if (key == "margin_y") {
             (void)number(value, cfg.margin_y);
+        } else if (key == "enabled") {
+            if (value == "0" || value == "false") cfg.enabled = false;
+            if (value == "1" || value == "true") cfg.enabled = true;
         } else if (key == "show_label") {
             if (value == "0" || value == "false") cfg.show_label = false;
             if (value == "1" || value == "true") cfg.show_label = true;
@@ -109,6 +112,7 @@ std::string serialize_config(const OverlayConfig& cfg) {
     out << "font_size=" << cfg.font_size << "\n";
     out << "margin_x=" << cfg.margin_x << "\n";
     out << "margin_y=" << cfg.margin_y << "\n";
+    out << "enabled=" << (cfg.enabled ? 1 : 0) << "\n";
     out << "show_label=" << (cfg.show_label ? 1 : 0) << "\n";
     out << std::hex << std::uppercase << std::setfill('0');
     out << "label_color=#" << std::setw(6) << (cfg.label_color & 0xFFFFFF) << "\n";

@@ -258,6 +258,33 @@ int main() {
         frame.config.corner = i%2 ? Corner::TopLeft : Corner::BottomRight;
         present(frame,i);
     }
+    // Hide both texts, including Loading, and retain the same widgets.
+    frame.config.show_label = true;
+    frame.loading = false; frame.fps = 60;
+    present(frame,300);
+    const auto label_handle = g_label_handle, value_handle = g_value_handle;
+    frame.config.enabled = false;
+    present(frame,301);
+    assert(managed_target(g_label_handle)->text.empty());
+    assert(managed_target(g_value_handle)->text.empty());
+    frame.loading = true; present(frame,302);
+    assert(managed_target(g_value_handle)->text.empty());
+    assert(g_label_handle == label_handle && g_value_handle == value_handle);
+    frame.config.enabled = true;
+    present(frame,303);
+    assert(managed_target(g_label_handle)->text == "FPS:");
+    assert(managed_target(g_value_handle)->text == "Loading");
+    frame.config.enabled = false; present(frame,304);
+    auto* previous_root = active_root;
+    active_root = allocate(Kind::Root,true); previous_root->permanent = false;
+    present(frame,305);
+    assert(managed_target(g_label_handle)->text.empty());
+    assert(managed_target(g_value_handle)->text.empty());
+    assert(active_root->children.size() == 2);
+    frame.config.enabled = true; frame.config.show_label = false;
+    frame.loading = false; frame.fps = 40; present(frame,306);
+    assert(managed_target(g_label_handle)->text.empty());
+    assert(managed_target(g_value_handle)->text == "40");
     assert(dimension_queries == 0 && collections > 1000);
     release_managed_handle(g_label_handle); release_managed_handle(g_value_handle);
     release_managed_handle(g_root_handle); release_managed_handle(g_game_scene_handle);

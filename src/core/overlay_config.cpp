@@ -23,7 +23,7 @@ bool same_config(const OverlayConfig& a, const OverlayConfig& b) {
     return a.corner == b.corner && a.font_size == b.font_size &&
         a.margin_x == b.margin_x && a.margin_y == b.margin_y &&
         a.show_label == b.show_label && a.label_color == b.label_color &&
-        a.value_color == b.value_color;
+        a.value_color == b.value_color && a.enabled == b.enabled;
 }
 
 } // namespace common_fps

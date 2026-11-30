@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the Common FPS for PS5 v1.2.6 release boundary."""
+"""Verify the Common FPS for PS5 v1.2.7 release boundary."""
 
 from __future__ import annotations
 
@@ -7,9 +7,6 @@ import hashlib
 import pathlib
 import struct
 import sys
-
-
-PLUGIN_HEADER = b"etaHEN_PLUGIN\0CFPS00060\0" + b"1.26\0"
 
 
 def digest(data: bytes) -> str:
@@ -48,20 +45,18 @@ def trampoline_is_writable_executable(data: bytes) -> bool:
 
 
 def main() -> int:
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 3:
         print(
             "usage: verify_stage8_artifact.py "
-            "common_fps.elf common_fps.plugin shellui_renderer.elf",
+            "common_fps.elf shellui_renderer.elf",
             file=sys.stderr,
         )
         return 2
 
     elf_path = pathlib.Path(sys.argv[1])
-    plugin_path = pathlib.Path(sys.argv[2])
-    renderer_path = pathlib.Path(sys.argv[3])
+    renderer_path = pathlib.Path(sys.argv[2])
 
     elf = elf_path.read_bytes()
-    plugin = plugin_path.read_bytes()
     renderer = renderer_path.read_bytes()
     renderer_offset = elf.find(renderer)
 
@@ -75,25 +70,23 @@ def main() -> int:
         (b"palette-grid" in elf, "explicit color palette missing"),
         (elf.startswith(b"\x7fELF"), "controller is not an ELF"),
         (renderer.startswith(b"\x7fELF"), "renderer is not an ELF"),
-        (plugin.startswith(PLUGIN_HEADER), "plugin metadata mismatch"),
-        (plugin[len(PLUGIN_HEADER):] == elf, "plugin body differs from ELF"),
         (renderer_offset > 0, "exact renderer ELF is not embedded"),
         (len(renderer) > 4096, "renderer ELF is unexpectedly small"),
         (
-            b"Common FPS for PS5 v1.2.6\n"
+            b"Common FPS for PS5 v1.2.7\n"
             in elf,
-            "v1.2.6 runtime marker missing",
+            "v1.2.7 runtime marker missing",
         ),
         (b"internal_fork=absent" in elf, "no-fork marker missing"),
         (b"fps_limit=120" in elf, "120 FPS display ceiling missing"),
-        (b"fw1300_runtime=experimental" in elf, "FW 13.0 experimental route missing"),
+        (b"fw1300_runtime=supported" in elf, "FW 13.0 experimental route missing"),
         (b"fw1300_guard=ptrace_vm_protection_1byte" in elf, "FW 13.0 protected guard marker missing"),
         (b"fw1160_runtime=experimental_full_counter sampler=enabled" in elf,
          "FW 11.60 full-counter test path missing"),
         (b"blocked_pending_preflight" not in elf, "obsolete FW 11.60 hold remains"),
         (b"CFPSDiag.elf" not in elf, "diagnostic payload mixed into full controller"),
-        (b"Common FPS for PS5 v1.2.6 renderer" in renderer,
-         "v1.2.6 renderer marker missing"),
+        (b"Common FPS for PS5 v1.2.7 renderer" in renderer,
+         "v1.2.7 renderer marker missing"),
         (b"ui_font=22 ui_bottom_margin=4 fps_display_filter=startup5s_median3_up3" in elf,
          "compact UI / settling filter marker missing"),
         (b"fw1160_code_read=ptrace_then_checked_mdbg_on_efault" in elf,
@@ -240,7 +233,6 @@ def main() -> int:
         return 1
 
     print(f"verified ELF      {digest(elf)}")
-    print(f"verified plugin   {digest(plugin)}")
     print(f"verified renderer {digest(renderer)}")
     print(
         f"embedded renderer offset=0x{renderer_offset:x} "

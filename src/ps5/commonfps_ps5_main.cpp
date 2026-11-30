@@ -40,7 +40,7 @@ constexpr const char* kPayloadProcessName = "CommonFPS.elf";
 // Diagnostic A/B: no cross-process memory reads from games on any firmware.
 // ShellUI initialization is independent and remains unchanged.
 #ifndef COMMON_FPS_SAFE_DCE_ONLY
-#error "v1.2.6 diagnostic must compile with COMMON_FPS_SAFE_DCE_ONLY"
+#error "v1.2.7 diagnostic must compile with COMMON_FPS_SAFE_DCE_ONLY"
 #endif
 constexpr bool kGameProcessMemoryReadsEnabled = false;
 
@@ -210,7 +210,7 @@ void write_worker_ready_record(
     const int record_size = std::snprintf(
         record,
         sizeof(record),
-        "Common FPS for PS5 v1.2.6\n"
+        "Common FPS for PS5 v1.2.7\n"
         "sdk=0x%08x fps_limit=120 log_limit=65536 log_reset=activation "
         "fw1160_guard=ptrace_vm_protection_1byte\n"
         "ui_font=22 ui_bottom_margin=4 fps_display_filter=startup5s_median3_up3\n"
@@ -344,10 +344,10 @@ void append_first_fps_record(
     if (common_fps::firmware_is_fw1300(
             common_fps::ps5::stable_sampler::firmware_sdk_version())) {
         common_fps::log_durable_message(common_fps::kControllerLogPath,
-            "fw1300_runtime=experimental "
+            "fw1300_runtime=supported "
             "fw1300_probe=ptrace_then_checked_mdbg_on_efault "
             "fw1300_guard=ptrace_vm_protection_1byte "
-            "game_memory_reads=0 hardware_validation=pending");
+            "game_memory_reads=0 prior_hardware_validation=v1.2.6");
     }
 
     common_fps::ps5::Ps5Platform platform;
@@ -456,7 +456,7 @@ void append_first_fps_record(
 
         std::optional<int> process_fps;
         if (kGameProcessMemoryReadsEnabled) {
-            // Never reached in the v1.2.6 diagnostic on any firmware.
+            // Never reached in the v1.2.7 diagnostic on any firmware.
             // Retained only to compare with the stable VideoOut path.
             if (sampler.attached()) {
                 process_fps = sampler.sample();
@@ -470,7 +470,7 @@ void append_first_fps_record(
         }
 
         /*
-         * Diagnostic v1.2.6 never reads or scans game process memory.
+         * Diagnostic v1.2.7 never reads or scans game process memory.
          * DCE/HEN sampling, ShellUI renderer and settings remain active.
          * No game timing / FPS cap adjustments are performed here.
          */
@@ -573,10 +573,10 @@ void append_first_fps_record(
             platform.monotonic_us(), stable_game_pid, display_source);
         if (renderer_online) {
             common_fps::OverlayFrame frame{};
-            frame.visible = true;
             frame.loading = !display_fps;
             frame.fps = display_fps.value_or(0);
             frame.config = settings.get();
+            frame.visible = frame.config.enabled;
             frame.anchor = common_fps::compute_anchor(frame.config);
             (void)sender.send(common_fps::make_wire_packet(frame, sequence++));
         }

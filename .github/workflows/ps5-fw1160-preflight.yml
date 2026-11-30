@@ -28,14 +28,13 @@ jobs:
           cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
           cmake --build build-host -j2
           ctest --test-dir build-host --output-on-failure
-      - name: Build and verify observation-only ELF and plugin
+      - name: Build and verify observation-only ELF
         run: bash ./scripts/ps5_fw1160_preflight_build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: Common-FPS-FW1160-Preflight-v0.1
           path: |
             dist/Common_FPS_PS5_FW1160_Preflight_v0.1.elf
-            dist/Common_FPS_PS5_etaHEN_FW1160_Preflight_v0.1.plugin
             dist/FW1160_PREFLIGHT_SHA256SUMS.txt
             release/FW1160_PREFLIGHT_v0.1_RU.md
           if-no-files-found: error

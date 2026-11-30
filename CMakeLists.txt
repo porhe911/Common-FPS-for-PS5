@@ -29,6 +29,12 @@ option(COMMON_FPS_BUILD_TESTS "Build host tests" ON)
 if(COMMON_FPS_BUILD_TESTS)
     enable_testing()
 
+    add_executable(common_fps_firmware_compatibility_tests
+        tests/test_firmware_compatibility.cpp)
+    target_include_directories(common_fps_firmware_compatibility_tests PRIVATE include)
+    add_test(NAME common_fps_firmware_compatibility_tests
+        COMMAND common_fps_firmware_compatibility_tests)
+
     add_executable(common_fps_tests
         tests/test_core.cpp
     )
@@ -110,7 +116,8 @@ if(COMMON_FPS_BUILD_TESTS)
             common_fps_v1_parity_tests
             common_fps_sampling_tests
             common_fps_preflight_tests
-            common_fps_autoload_tests)
+            common_fps_autoload_tests
+            common_fps_firmware_compatibility_tests)
         if(MSVC)
             target_compile_options(${common_fps_test_target} PRIVATE /UNDEBUG)
         else()

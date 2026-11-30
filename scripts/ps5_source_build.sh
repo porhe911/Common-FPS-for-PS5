@@ -7,7 +7,6 @@ export PS5_PAYLOAD_SDK="${PS5_PAYLOAD_SDK:-/opt/ps5-payload-sdk}"
 export COMMON_FPS_ETAHEN_SOURCE="${COMMON_FPS_ETAHEN_SOURCE:-${ROOT}/.deps/etahen}"
 export COMMON_FPS_SHSRV_SOURCE="${COMMON_FPS_SHSRV_SOURCE:-${ROOT}/.deps/shsrv}"
 
-python3 "${ROOT}/tests/test_plugin_wrapper.py"
 python3 "${ROOT}/tests/test_safe_dce_guard.py"
 
 # This CMake entry point is the canonical source-built PS5 target.
@@ -22,16 +21,14 @@ cmake --build "${ROOT}/build-ps5" -j"$(nproc)"
 
 mkdir -p "${ROOT}/dist"
 
-ELF="${ROOT}/dist/Common_FPS_PS5_v1.2.6.elf"
-PLUGIN="${ROOT}/dist/Common_FPS_PS5_etaHEN_v1.2.6.plugin"
-RENDERER="${ROOT}/dist/Common_FPS_ShellUI_v1.2.6.elf"
+ELF="${ROOT}/dist/Common_FPS_PS5_v1.2.7.elf"
+RENDERER="${ROOT}/dist/Common_FPS_ShellUI_v1.2.7.elf"
 
 test -f "${ELF}"
-test -f "${PLUGIN}"
 test -f "${RENDERER}"
 
 python3 "${ROOT}/tools/verify_stage8_artifact.py" \
-  "${ELF}" "${PLUGIN}" "${RENDERER}"
+  "${ELF}" "${RENDERER}"
 
 if objdump -d --disassemble=main "${ELF}" | grep -q '<fork>'; then
   echo "ERROR: main still calls fork" >&2
@@ -42,7 +39,6 @@ fi
   cd "${ROOT}/dist"
   sha256sum \
     "$(basename "${ELF}")" \
-    "$(basename "${PLUGIN}")" \
     "$(basename "${RENDERER}")"
 ) > "${ROOT}/dist/SHA256SUMS.txt"
 

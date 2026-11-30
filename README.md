@@ -1,17 +1,13 @@
-# Common FPS for PS5 v1.2.6
+# Common FPS for PS5 v1.2.7
 
 Real-time integer FPS overlay for PS4 and PS5 games on a modified PlayStation 5.
-Available as a standalone ELF or etaHEN plugin.
+Distributed as a standalone ELF. Starting with v1.2.7, etaHEN plugin packaging is discontinued; previous release assets remain available.
 
 ## Download and installation
 
-Download **one** file from the [latest release](https://github.com/porhe911/Common-FPS-for-PS5/releases/latest):
+Download the standalone ELF from the [latest stable release](https://github.com/porhe911/Common-FPS-for-PS5/releases/latest) or install it via PS5 Payload Manager. v1.2.7 is a test candidate until hardware validation and publication.
 
-- `Common_FPS_PS5_v1.2.6.elf` — launch with your usual payload loader.
-- `Common_FPS_PS5_etaHEN_v1.2.6.plugin` — install and enable through etaHEN.
-
-Reboot before replacing an older version, then start one ELF or plugin and
-launch a game. The overlay appears after the game and ShellUI readiness checks.
+Disable any old plugin autoload and reboot before replacing an older version, then start one ELF and launch a game. The overlay appears after the game and ShellUI readiness checks.
 **Do not run the ELF and plugin together.**
 
 ## PS5 Payload Manager
@@ -25,8 +21,7 @@ https://raw.githubusercontent.com/porhe911/Common-FPS-for-PS5/main/repo.json
 
 The catalog lists the latest stable standalone ELF with its SHA-256 checksum.
 It keeps the same payload ID across releases so the manager can detect updates.
-The etaHEN plugin is distributed separately through GitHub Releases. Reboot
-before launching an updated payload; do not run the ELF and plugin together.
+Reboot before launching an updated payload; disable any legacy plugin autoload first.
 Catalog updates are checked hourly by GitHub Actions (or manually on demand).
 Console-side catalog installation/update has not yet been hardware-tested.
 
@@ -38,6 +33,7 @@ Console-side catalog installation/update has not yet been hardware-tested.
 - Automatic game-process and ShellUI recovery on supported firmware.
 - Offline **Media → Common FPS** settings shortcut, checked on activation and
   installed when missing (firmware below 12).
+- Persistent FPS overlay on/off switch in the settings page (v1.2.7 candidate).
 - Four corners, font size 14–64, adjustable edge margins, digits-only mode and
   separate colors for the label and numbers.
 - Eight named colors in each palette, plus custom HEX colors.
@@ -52,7 +48,37 @@ Position and size use the PS5 interface's logical 1920×1080 canvas. Adjust font
 size for viewing distance and margins for TV overscan; physical screen diagonal
 is not queried. Other PUI canvas sizes still need hardware testing.
 
-## Firmware status
+## Firmware compatibility
+
+Every release must preserve the SDK routes for every firmware family already
+admitted by the compatibility lock. The executable regression matrix is
+[tests/test_firmware_compatibility.cpp](tests/test_firmware_compatibility.cpp);
+it is part of CTest and runs before every source build. A new route is added
+only with an explicit SDK-family entry and the relevant backend tests. Unknown
+or unverified SDK families fail closed; passing this matrix proves source
+routing only, not hardware operation on every PS5.
+
+| Firmware / SDK family | Runtime route in v1.2.7 candidate | Hardware evidence |
+|---|---|---|
+| 4.51 | MDBG | Historical hardware confirmation; v1.2.7 retest pending |
+| 7.60 | MDBG | Backend path previously exercised; fresh v1.2.7 hardware retest pending |
+| 8.20 | MDBG | Route covered by automated test; hardware test pending |
+| 8.30–8.99 | Ptrace I/O | Route covered by automated test; hardware test pending |
+| 9.00 / SDK 0x09050005 | MDBG | v1.2.5 tested; v1.2.7 retest pending |
+| 9.03–9.59 | Ptrace I/O | Route covered by automated test; hardware test pending |
+| 9.60 | Dedicated eta update-chain / Ptrace probe | Historical hardware confirmation; v1.2.7 retest pending |
+| 9.70–10.99 | Ptrace I/O | Route covered by automated test; hardware test pending |
+| 11.00–11.59 | Not admitted | Unsupported by current policy |
+| 11.60 | Protected Ptrace transaction + checked MDBG read fallback | v1.2.3 tested; v1.2.7 retest pending |
+| 12.xx | Not admitted | Unsupported by current policy |
+| 13.00 / SDK 0x13000040 | Protected Ptrace transaction + checked MDBG read fallback | v1.2.6 tested; v1.2.7 retest pending |
+| 13.02+, 13.20+, 14.xx | Not admitted | Unsupported by current policy |
+
+The matrix distinguishes firmware routes from physical-console validation.
+Do not advertise unsupported families as compatible merely because a nearby
+version works. Firmware 12+ Media shortcut installation is a separate,
+currently unavailable feature and is not implied by FPS runtime compatibility.
+
 
 | System software | Hardware validation |
 |---|---|

@@ -130,8 +130,8 @@ std::optional<OverlayConfig> parse_settings_form(std::string_view body) {
         if (body.empty()) return std::nullopt;
     }
     constexpr const char* keys[] = {"corner", "font_size", "margin_x", "margin_y",
-                                  "show_label", "label_color", "value_color"};
-    if (fields.size() != 7) return std::nullopt;
+                                  "show_label", "label_color", "value_color", "enabled"};
+    if (fields.size() != 8) return std::nullopt;
     for (const char* k : keys) if (fields.count(k) != 1) return std::nullopt;
     OverlayConfig cfg;
     const auto& corner = fields["corner"];
@@ -140,11 +140,13 @@ std::optional<OverlayConfig> parse_settings_form(std::string_view body) {
     else if (corner == "bottom_left") cfg.corner = Corner::BottomLeft;
     else if (corner == "bottom_right") cfg.corner = Corner::BottomRight;
     else return std::nullopt;
-    int mx = 0, my = 0, label = 0;
+    int mx = 0, my = 0, label = 0, enabled = 0;
     if (!integer(fields["font_size"], kMinFontSize, kMaxFontSize, cfg.font_size) ||
         !integer(fields["margin_x"], 0, 240, mx) ||
         !integer(fields["margin_y"], 0, 240, my) ||
-        !integer(fields["show_label"], 0, 1, label)) return std::nullopt;
+        !integer(fields["show_label"], 0, 1, label) ||
+        !integer(fields["enabled"], 0, 1, enabled)) return std::nullopt;
+    cfg.enabled = enabled != 0;
     cfg.margin_x = static_cast<float>(mx);
     cfg.margin_y = static_cast<float>(my);
     cfg.show_label = label != 0;

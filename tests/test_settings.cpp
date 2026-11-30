@@ -17,7 +17,7 @@ using namespace common_fps;
 
 static const std::string form =
     "corner=top_right&font_size=40&margin_x=22&margin_y=18&show_label=0&"
-    "label_color=%2373D8FF&value_color=%2376F5AA";
+    "label_color=%2373D8FF&value_color=%2376F5AA&enabled=0";
 
 static std::string request(const std::string& method, const std::string& path,
                            const std::string& body = {},
@@ -36,7 +36,12 @@ static void status(const std::string& response, int code) {
 
 static void test_validation() {
     const auto cfg = parse_settings_form(form);
-    assert(cfg && cfg->font_size == 40 && !cfg->show_label && cfg->value_color == 0x76F5AA);
+    assert(cfg && cfg->font_size == 40 && !cfg->show_label && !cfg->enabled && cfg->value_color == 0x76F5AA);
+    assert(default_config().enabled);
+    assert(parse_config_text("show_label=0\n").enabled); // v1.2.6 migration
+    assert(!parse_config_text("enabled=0\n").enabled);
+    assert(parse_config_text("enabled=invalid\n").enabled);
+    assert(!parse_settings_form(form.substr(0, form.rfind("&enabled="))));
     assert(same_config(*cfg, parse_config_text(serialize_config(*cfg))));
     for (const auto& bad : {form+"&corner=top_left", form+"&other=1",
             std::string("corner=top_left"), std::string(600, 'a')})
@@ -44,6 +49,7 @@ static void test_validation() {
     for (const auto& pair : {std::make_pair("font_size=40", "font_size=999"),
         {"font_size=40", "font_size=NaN"}, {"margin_x=22", "margin_x=-1"},
         {"corner=top_right", "corner=garbage"}, {"show_label=0", "show_label=2"},
+        {"enabled=0", "enabled=2"}, {"enabled=0", "enabled=-1"}, {"enabled=0", "enabled=garbage"},
         {"%2373D8FF", "%23GGGGGG"}, {"%2373D8FF", "%0073D8FF"}}) {
         std::string bad = form;
         bad.replace(bad.find(pair.first), std::string(pair.first).size(), pair.second);
@@ -82,7 +88,12 @@ static void test_all_scenes_and_wire() {
     OverlayFrame f; f.config = *parse_settings_form(form); f.loading = false; f.fps = 60;
     auto p = make_wire_packet(f,42);
     const auto decoded = decode_wire_packet(p);
-    assert(decoded && same_config(decoded->config, f.config));
+    assert(decoded && same_config(decoded->config, f.config) && !decoded->visible);
+    assert(p.overlay_hidden == 1);
+    p.overlay_hidden = 0; // legacy v2 reserved bytes were zero
+    assert(decode_wire_packet(p)->visible && decode_wire_packet(p)->config.enabled);
+    p.overlay_hidden = 2; assert(!decode_wire_packet(p));
+    p.overlay_hidden = 1;
     p.version = 1;
     assert(!decode_wire_packet(p)); // Old resident renderer must never misread v2.
     p.version = kWireVersion;
@@ -96,7 +107,7 @@ static void test_store_and_http(const std::string& dir) {
         SettingsStore store(path);
         status(settings_http_response(request("GET","/"),store,"<html>offline</html>"),200);
         status(settings_http_response(request("POST","/api/config",form),store,""),200);
-        assert(!store.get().show_label && store.get().corner == Corner::TopRight);
+        assert(!store.get().show_label && !store.get().enabled && store.get().corner == Corner::TopRight);
         const auto before = store.get();
         status(settings_http_response(request("POST","/api/config",form,""),store,""),403);
         status(settings_http_response(request("POST","/api/config",form,
