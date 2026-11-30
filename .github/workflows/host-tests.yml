@@ -23,7 +23,7 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 
       - name: Firmware compatibility lock
-        run: ctest --test-dir build --output-on-failure -R common_fps_firmware_compatibility_tests
+        run: ctest --test-dir build --output-on-failure -R common_fps_firmware_compatibility_tests --no-tests=error
 
       - name: v1.0.0 parity / autoload source gate
         run: python3 tools/check_v1_source_gate.py
